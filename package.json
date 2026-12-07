@@ -70,7 +70,7 @@
   },
   "devDependencies": {
     "echint": "^4.0.2",
-    "glob": "^6.0.1",
+    "glob": "^14.0.6",
     "istanbul": "^0.4.0",
     "mocha": "^11.7.5",
     "require-directory": "^2.1.1",
