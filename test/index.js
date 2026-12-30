@@ -231,4 +231,28 @@ describe('HTTPSnippet', function () {
 
     done()
   })
+
+  it('should generate the same code when one snippet is converted to many targets', function () {
+    const clients = HTTPSnippet.availableTargets().flatMap(function (target) {
+      return target.clients.map(function (client) { return [target.key, client.key] })
+    })
+
+    // clj_http can't generate null JSON values yet (also skipped in targets.js)
+    const requestNames = Object.keys(fixtures.requests).filter(function (name) {
+      return !['index', 'jsonObj-null-value'].includes(name)
+    })
+
+    requestNames.forEach(function (name) {
+      const newSnippet = function () {
+        return new HTTPSnippet(JSON.parse(JSON.stringify(fixtures.requests[name])))
+      }
+      const reusedSnippet = newSnippet()
+
+      // Two passes, so that every target runs after every other target
+      clients.concat(clients).forEach(function ([target, client]) {
+        const expected = newSnippet().convert(target, client)
+        should(reusedSnippet.convert(target, client)).eql(expected, `${name} request, ${target}/${client}`)
+      })
+    })
+  })
 })

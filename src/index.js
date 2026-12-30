@@ -270,7 +270,13 @@ HTTPSnippet.prototype.convert = function (target, client, opts) {
   const func = this._matchTarget(target, client)
   if (func) {
     const results = this.requests.map(function (request) {
-      return func(request, opts)
+      // Some targets add or remove headers & query params while generating code, so each
+      // conversion gets its own copy. Otherwise that would leak into any later conversions:
+      return func(Object.assign({}, request, {
+        headersObj: Object.assign({}, request.headersObj),
+        allHeaders: Object.assign({}, request.allHeaders),
+        queryObj: Object.assign({}, request.queryObj)
+      }), opts)
     })
 
     return results.length === 1 ? results[0] : results
